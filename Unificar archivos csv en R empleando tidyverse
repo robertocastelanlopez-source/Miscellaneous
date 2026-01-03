@@ -1,0 +1,31 @@
+#Unificar archivos csv en R empleando tidyverse
+
+library(tidyverse)
+
+# Ruta donde están los archivos
+ruta <- "ruta/a/tu/carpeta"
+
+# Listar todos los csv
+archivos <- list.files(
+  path = ruta,
+  pattern = "\\.csv$",
+  full.names = TRUE
+)
+
+# Leer y unir todos los archivos
+tabla_unificada <- map_dfr(
+  archivos,
+  ~ read_csv(.x) %>%
+    mutate(archivo_origen = tools::file_path_sans_ext(basename(.x))),
+  .id = NULL
+)
+
+# Mover la columna al inicio
+tabla_unificada <- tabla_unificada %>%
+  relocate(archivo_origen)
+
+# Ver resultado
+head(tabla_unificada)
+
+#Exportar tabla final
+write_csv(tabla_unificada, "datos_unificados.csv")
